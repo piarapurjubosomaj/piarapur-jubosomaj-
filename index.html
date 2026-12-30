@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>পিয়ারাপুর যুবসমাজ</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#059669">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #059669; color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 900px; margin: 16px auto; padding: 0 12px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs button { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; cursor: pointer; }
+    .tabs button.active { background: #059669; color: #fff; border-color: #059669; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    #installBtn { display: none; background: #064e3b; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>পিয়ারাপুর যুবসমাজ</strong>
+    <button id="installBtn">Install App</button>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div class="card" id="content">লোড হচ্ছে...</div>
+  </main>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycby7OIH3BIasOu0L5okpveIpwqQ91euhR36GAeFxHP7jTw8AQbgZsBRlmcG35qABSOc/exec';
+    const TABS = ['Members', 'Fund', 'Notices', 'Tasks', 'Polls', 'Feedback'];
+    let activeTab = TABS[0];
+
+    const tabsEl = document.getElementById('tabs');
+    const contentEl = document.getElementById('content');
+
+    function renderTabs() {
+      tabsEl.innerHTML = '';
+      TABS.forEach(tab => {
+        const btn = document.createElement('button');
+        btn.textContent = tab;
+        btn.className = tab === activeTab ? 'active' : '';
+        btn.onclick = () => { activeTab = tab; renderTabs(); loadTab(tab); };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    async function loadTab(tab) {
+      contentEl.textContent = `${tab} ডেটা আনা হচ্ছে...`;
+      try {
+        const res = await fetch(`${API_URL}?tab=${encodeURIComponent(tab)}`);
+        const data = await res.json();
+        contentEl.innerHTML = `<pre style="white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`;
+      } catch (err) {
+        contentEl.innerHTML = `API সংযোগে সমস্যা: ${err.message}<br><small>Apps Script-এ doGet()/doPost() JSON রিটার্ন চালু আছে কি না চেক করুন।</small>`;
+      }
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+
+    renderTabs();
+    loadTab(activeTab);
+  </script>
+</body>
+</html>
