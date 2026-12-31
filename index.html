@@ -1,84 +1,660 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>পিয়ারাপুর যুবসমাজ</title>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#059669">
+  <link rel="manifest" href="manifest.json" />
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
-    header { background: #059669; color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
-    main { max-width: 900px; margin: 16px auto; padding: 0 12px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tabs button { padding: 8px 12px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; cursor: pointer; }
-    .tabs button.active { background: #059669; color: #fff; border-color: #059669; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-    #installBtn { display: none; background: #064e3b; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    :root {
+      --main: #059669;
+      --main-dark: #047857;
+      --main-soft: #ecfdf5;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #e11d48;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+
+    .topbar {
+      background: var(--main); color: #fff; padding: 16px 16px 20px;
+      border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 14px rgba(5,150,105,0.2);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.18); display: flex;
+      align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .brand-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .role-pill {
+      background: rgba(0,0,0,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700;
+    }
+    .auth-pill {
+      background: #fff; color: var(--main-dark); border: none;
+      border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .wrap { padding: 14px; max-width: 520px; margin: 0 auto; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--main), var(--main-dark));
+      color: #fff; border-radius: 20px; padding: 20px 18px;
+      margin-bottom: 14px; box-shadow: 0 10px 24px rgba(4,120,87,0.22);
+    }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.2);
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; font-weight: 800; }
+    .hero p { margin: 0; font-size: 14px; line-height: 1.5; opacity: 0.94; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card); border-radius: 18px; padding: 16px 14px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04); cursor: pointer;
+    }
+    .stat-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px;
+    }
+    .ic-green { background: #ecfdf5; color: #059669; }
+    .ic-teal  { background: #f0fdfa; color: #0d9488; }
+    .ic-amber { background: #fef3c7; color: #d97706; }
+    .ic-pink  { background: #ffe4e6; color: #e11d48; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+    .card {
+      background: var(--card); border-radius: 18px; padding: 16px;
+      margin-bottom: 12px; box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-head h3 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .dot-red { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); display: inline-block; }
+    .link-btn { background: none; border: none; color: var(--main); font-size: 13px; font-weight: 700; cursor: pointer; padding: 0; }
+
+    input, select, textarea, .btn {
+      width: 100%; padding: 11px 12px; margin: 5px 0;
+      border-radius: 12px; border: 1px solid #cbd5e1; font-size: 14px; outline: none;
+    }
+    .btn { background: var(--main); color: #fff; border: none; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn.sec { background: #e2e8f0; color: var(--text); }
+    .btn.sm { padding: 6px 12px; font-size: 12px; width: auto; margin: 0; white-space: nowrap; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 400px; background: var(--card);
+      border-radius: 20px; padding: 18px; box-shadow: 0 20px 45px rgba(15,23,42,0.25);
+    }
+
+    .call-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--main-soft); color: var(--main-dark);
+      border: 1px solid #a7f3d0; border-radius: 999px;
+      padding: 6px 11px; font-size: 12px; font-weight: 700;
+      text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    }
+
+    .opt-row { display: flex; gap: 8px; align-items: center; }
+    .opt-row input { margin: 4px 0; }
+    .opt-del {
+      width: 38px; height: 40px; border-radius: 10px; border: 1px solid #fecdd3;
+      background: #fff1f2; color: var(--danger); font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+
+    .vote-bar-wrap { margin: 6px 0; }
+    .vote-btn {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600;
+    }
+    .vote-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .item { padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .item:last-child { border-bottom: none; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      background: var(--main-soft); color: var(--main);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--main-soft); color: var(--main-dark);
+    }
+    small { color: var(--muted); font-size: 12px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px; z-index: 50;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600;
+      padding: 6px 2px; border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn span.ic { font-size: 18px; }
+    .nav-btn.active { background: var(--main-soft); color: var(--main); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+    .admin-only { display: none !important; }
+    body.logged-in-admin .admin-only { display: block !important; }
   </style>
 </head>
 <body>
-  <header>
-    <strong>পিয়ারাপুর যুবসমাজ</strong>
-    <button id="installBtn">Install App</button>
-  </header>
 
-  <main>
-    <div class="tabs" id="tabs"></div>
-    <div class="card" id="content">লোড হচ্ছে...</div>
-  </main>
+  <div class="topbar">
+    <div class="brand-row">
+      <div class="logo-box">
+        <img id="appLogo" src="" alt="লোগো" style="display:none;" />
+        <span id="logoFallback" style="font-size:22px;">👥</span>
+      </div>
+      <div>
+        <div class="brand-title">পিয়ারাপুর যুবসমাজ</div>
+        <div class="brand-sub">ঐক্য, সেবা ও গ্রামের উন্নয়ন</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="rolePill" class="role-pill">সাধারণ সদস্য / দর্শক</span>
+      <button id="authBtn" class="auth-pill" type="button">🔐 অ্যাডমিন লগইন</button>
+    </div>
+  </div>
+
+  <div id="loginModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="card-head"><h3>🔐 সভাপতি / অ্যাডমিন লগইন</h3></div>
+      <input id="loginId" placeholder="Unique ID (যেমন: PJ-01)" autocomplete="username" />
+      <input id="loginPin" type="password" placeholder="গোপন PIN" autocomplete="current-password" />
+      <button class="btn" id="loginSubmitBtn" type="button">লগইন করুন</button>
+      <button class="btn sec" id="loginCancelBtn" type="button">বাতিল</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div id="tab-home" class="page active">
+      <div class="hero">
+        <div class="hero-badge" id="modeBadge">সাধারণ সদস্য / দর্শক মোড</div>
+        <h1>আসসালামু আলাইকুম!</h1>
+        <p>পিয়ারাপুর যুবসমাজের সকল কার্যক্রম, তহবিলের স্বচ্ছ হিসাব এবং গ্রামের উন্নয়নমূলক কাজের সব আপডেট এখন এক জায়গায়।</p>
+      </div>
+      <div class="grid2">
+        <div class="stat-card" onclick="openTab('member')">
+          <div class="stat-icon ic-green">👥</div>
+          <div class="stat-label">মোট সদস্য</div>
+          <div class="stat-val" id="statMembers">০ জন</div>
+        </div>
+        <div class="stat-card" onclick="openTab('fund')">
+          <div class="stat-icon ic-teal">৳</div>
+          <div class="stat-label">বর্তমান তহবিল</div>
+          <div class="stat-val" style="color:var(--main-dark);" id="statFund">৳০</div>
+        </div>
+        <div class="stat-card" onclick="openTab('task')">
+          <div class="stat-icon ic-amber">📋</div>
+          <div class="stat-label">চলমান / আসন্ন কাজ</div>
+          <div class="stat-val" id="statTasks">০ টি</div>
+        </div>
+        <div class="stat-card" onclick="openTab('member')">
+          <div class="stat-icon ic-pink">♥</div>
+          <div class="stat-label">রক্তদাতা</div>
+          <div class="stat-val" style="color:var(--danger);" id="statBlood">০ জন</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="dot-red"></span> সর্বশেষ নোটিশ</h3>
+          <button class="link-btn" onclick="openTab('notice')">সব দেখুন →</button>
+        </div>
+        <div id="latestNotice">লোড হচ্ছে...</div>
+      </div>
+    </div>
+
+    <div id="tab-notice" class="page">
+      <div class="card admin-only">
+        <div class="card-head"><h3>📢 নতুন নোটিশ প্রকাশ করুন</h3></div>
+        <input id="nTitle" placeholder="নোটিশের শিরোনাম" />
+        <textarea id="nDetails" rows="3" placeholder="বিস্তারিত লিখুন"></textarea>
+        <button class="btn" onclick="saveNotice()">নোটিশ প্রকাশ করুন</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>সকল নোটিশ</h3></div>
+        <div id="notices">লোড হচ্ছে...</div>
+      </div>
+    </div>
+
+    <div id="tab-fund" class="page">
+      <div class="card admin-only">
+        <div class="card-head"><h3>💰 আয় / ব্যয় যুক্ত করুন</h3></div>
+        <select id="fType">
+          <option value="আয়">আয় (চাঁদা / অনুদান)</option>
+          <option value="ব্যয়">ব্যয় (খরচ)</option>
+        </select>
+        <input id="fTitle" placeholder="বিবরণ (যেমন: মাসিক চাঁদা)" />
+        <input id="fAmount" type="number" placeholder="টাকার পরিমাণ" />
+        <input id="fRef" placeholder="বিকাশ / নগদ / রসিদ নম্বর" />
+        <button class="btn" onclick="saveFund()">হিসাব সেভ করুন</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>তহবিলের স্বচ্ছ হিসাব</h3></div>
+        <div id="funds">লোড হচ্ছে...</div>
+      </div>
+    </div>
+
+    <div id="tab-task" class="page">
+      <div class="card admin-only">
+        <div class="card-head"><h3>📋 নতুন কাজ / কার্যক্রম যোগ করুন</h3></div>
+        <input id="tTitle" placeholder="কাজের নাম (যেমন: রাস্তা পরিষ্কার)" />
+        <input id="tDate" placeholder="তারিখ (যেমন: শুক্রবার সকাল ৮টা)" />
+        <input id="tLoc" placeholder="স্থান" />
+        <input id="tLead" placeholder="দায়িত্বপ্রাপ্ত ব্যক্তি" />
+        <button class="btn" onclick="saveTask()">কাজ যুক্ত করুন</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>চলমান ও সম্পন্ন কাজ</h3></div>
+        <div id="tasks">লোড হচ্ছে...</div>
+      </div>
+    </div>
+
+    <div id="tab-member" class="page">
+      <div class="card" id="addMemberCard" style="display:none;">
+        <div class="card-head"><h3>👥 নতুন সদস্য যোগ করুন</h3></div>
+        <input id="mName" placeholder="পূর্ণ নাম" />
+        <select id="mRole">
+          <option value="সভাপতি">সভাপতি</option>
+          <option value="সহ-সভাপতি">সহ-সভাপতি</option>
+          <option value="সাধারণ সম্পাদক">সাধারণ সম্পাদক</option>
+          <option value="অর্থ সম্পাদক">অর্থ সম্পাদক</option>
+          <option value="সাধারণ সদস্য">সাধারণ সদস্য</option>
+        </select>
+        <input id="mPhone" placeholder="মোবাইল নম্বর" />
+        <input id="mBlood" placeholder="রক্তের গ্রুপ (যেমন: O+)" />
+        <input id="mPhoto" placeholder="ছবির সরাসরি লিংক (ঐচ্ছিক)" />
+        <input id="mId" placeholder="Unique ID (যেমন: PJ-02)" />
+        <input id="mPin" type="password" placeholder="গোপন PIN" />
+        <select id="mCan">
+          <option value="NO">নোটিশ অনুমতি: না (NO)</option>
+          <option value="YES">নোটিশ অনুমতি: হ্যাঁ (YES)</option>
+        </select>
+        <button class="btn" onclick="saveMember()">সদস্য সেভ করুন</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>সদস্য ও রক্তদাতা তালিকা</h3></div>
+        <div id="members">লোড হচ্ছে...</div>
+      </div>
+    </div>
+
+    <div id="tab-poll" class="page">
+      <div class="card admin-only">
+        <div class="card-head"><h3>📊 নতুন ভোট তৈরি করুন</h3></div>
+        <input id="pQ" placeholder="ভোটের প্রশ্ন লিখুন" />
+        <div id="pollOptionsBox"></div>
+        <button type="button" class="btn sec" onclick="addPollOptionInput()">+ আরেকটি অপশন যোগ করুন</button>
+        <button class="btn" onclick="addPoll()">ভোট চালু করুন</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📊 চলমান ভোট</h3></div>
+        <div id="polls">লোড হচ্ছে...</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>💬 মতামত / পরামর্শ দিন</h3></div>
+        <input id="fbName" placeholder="আপনার নাম (খালি রাখলে গোপনীয়)" />
+        <input id="fbTopic" placeholder="বিষয়" />
+        <textarea id="fbMsg" rows="2" placeholder="আপনার পরামর্শ লিখুন"></textarea>
+        <button class="btn" onclick="sendFeedback()">মতামত পাঠান</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>সদস্যদের মতামত</h3></div>
+        <div id="feedbacks">লোড হচ্ছে...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="openTab('home')"><span class="ic">🏠</span>হোম</button>
+    <button class="nav-btn" id="nav-notice" onclick="openTab('notice')"><span class="ic">📢</span>নোটিশ</button>
+    <button class="nav-btn" id="nav-fund" onclick="openTab('fund')"><span class="ic">৳</span>তহবিল</button>
+    <button class="nav-btn" id="nav-task" onclick="openTab('task')"><span class="ic">📋</span>কাজ</button>
+    <button class="nav-btn" id="nav-member" onclick="openTab('member')"><span class="ic">👥</span>সদস্য</button>
+    <button class="nav-btn" id="nav-poll" onclick="openTab('poll')"><span class="ic">📊</span>ভোট</button>
+  </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycby7OIH3BIasOu0L5okpveIpwqQ91euhR36GAeFxHP7jTw8AQbgZsBRlmcG35qABSOc/exec';
-    const TABS = ['Members', 'Fund', 'Notices', 'Tasks', 'Polls', 'Feedback'];
-    let activeTab = TABS[0];
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzlShj0Chw3aQL1OOkCF6x9k_TKW8QURgVHNr3ZMjhPgq0CcXYy9j2e6LA2p6z7MiDg/exec';
 
-    const tabsEl = document.getElementById('tabs');
-    const contentEl = document.getElementById('content');
+    let AUTH_TOKEN = '';
+    let AUTH_USER = null;
+    let LAST_DATA = null;
 
-    function renderTabs() {
-      tabsEl.innerHTML = '';
-      TABS.forEach(tab => {
-        const btn = document.createElement('button');
-        btn.textContent = tab;
-        btn.className = tab === activeTab ? 'active' : '';
-        btn.onclick = () => { activeTab = tab; renderTabs(); loadTab(tab); };
-        tabsEl.appendChild(btn);
+    const rolePill = document.getElementById('rolePill');
+    const authBtn = document.getElementById('authBtn');
+    const loginModal = document.getElementById('loginModal');
+    const loginId = document.getElementById('loginId');
+    const loginPin = document.getElementById('loginPin');
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+    const loginCancelBtn = document.getElementById('loginCancelBtn');
+    const modeBadge = document.getElementById('modeBadge');
+    const addMemberCard = document.getElementById('addMemberCard');
+
+    const tasksEl = document.getElementById('tasks');
+    const membersEl = document.getElementById('members');
+    const fundsEl = document.getElementById('funds');
+    const noticesEl = document.getElementById('notices');
+    const pollsEl = document.getElementById('polls');
+    const feedbacksEl = document.getElementById('feedbacks');
+
+    function hasGas() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function callBackend(action, payload, onSuccess) {
+      if (hasGas() && typeof window[action] !== 'function') {
+        const runner = google.script.run.withSuccessHandler(onSuccess);
+        runner[action](...(Array.isArray(payload) ? payload : []));
+        return;
+      }
+      if (!API_URL) {
+        onSuccess({ ok: false, msg: 'API_URL সেট করা নেই' });
+        return;
+      }
+      if (action === 'getAllData') {
+        fetch(`${API_URL}?action=all`, { redirect: 'follow' })
+          .then(r => r.json())
+          .then(onSuccess)
+          .catch(() => onSuccess({ ok: false, msg: 'Failed to fetch' }));
+        return;
+      }
+      fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      })
+        .then(r => r.json())
+        .then(onSuccess)
+        .catch(() => onSuccess({ ok: false, msg: 'Failed to fetch' }));
+    }
+
+    function initPollOptionInputs(initialValues = ['', '']) {
+      const box = document.getElementById('pollOptionsBox');
+      box.innerHTML = '';
+      initialValues.forEach(val => addPollOptionInput(val));
+    }
+
+    function addPollOptionInput(value = '') {
+      const box = document.getElementById('pollOptionsBox');
+      const idx = box.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      row.innerHTML = `
+        <input class="poll-opt-input" placeholder="অপশন ${idx}" value="${value.replace(/"/g, '&quot;')}" />
+        <button type="button" class="opt-del" onclick="removePollOption(this)" title="মুছুন">✕</button>
+      `;
+      box.appendChild(row);
+    }
+
+    function removePollOption(btn) {
+      const box = document.getElementById('pollOptionsBox');
+      if (box.children.length <= 2) return alert('অন্তত ২টি অপশন রাখতে হবে');
+      btn.parentElement.remove();
+      [...box.querySelectorAll('.poll-opt-input')].forEach((inp, i) => inp.placeholder = `অপশন ${i + 1}`);
+    }
+
+    function toBn(num) {
+      const map = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+      return String(num).replace(/[0-9]/g, d => map[d]);
+    }
+
+    function cleanTel(phone) {
+      return String(phone || '').replace(/[^0-9+]/g, '');
+    }
+
+    function openTab(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeLoginModal() {
+      loginModal.classList.remove('open');
+      loginModal.setAttribute('aria-hidden', 'true');
+      loginPin.value = '';
+    }
+
+    function syncAuthUI() {
+      const loggedIn = Boolean(AUTH_TOKEN && AUTH_USER);
+      document.body.classList.toggle('logged-in-admin', loggedIn);
+      rolePill.innerText = loggedIn ? `${AUTH_USER.name} • ${AUTH_USER.role}` : 'সাধারণ সদস্য / দর্শক';
+      modeBadge.innerText = loggedIn ? `${AUTH_USER.name} (${AUTH_USER.role})` : 'সাধারণ সদস্য / দর্শক মোড';
+      authBtn.innerText = loggedIn ? '🚪 লগআউট' : '🔐 অ্যাডমিন লগইন';
+
+      if (loggedIn) closeLoginModal();
+
+      const canAddMember = Boolean(loggedIn && AUTH_USER && ['সভাপতি', 'সহ-সভাপতি'].includes(AUTH_USER.role));
+      addMemberCard.style.display = canAddMember ? 'block' : 'none';
+
+      if (LAST_DATA) renderTasks(LAST_DATA.tasks || []);
+    }
+
+    function openLoginModal() {
+      if (AUTH_TOKEN && AUTH_USER) {
+        AUTH_TOKEN = '';
+        AUTH_USER = null;
+        closeLoginModal();
+        syncAuthUI();
+        return;
+      }
+      loginModal.classList.add('open');
+      loginModal.setAttribute('aria-hidden', 'false');
+      loginId.focus();
+    }
+
+    function doLogin() {
+      const id = loginId.value.trim(), pin = loginPin.value.trim();
+      if (!id || !pin) return alert('Unique ID ও PIN দিন');
+      callBackend('verifyAdminLogin', [id, pin], res => {
+        alert(res.msg || 'লগইন প্রতিক্রিয়া পাওয়া যায়নি');
+        if (res.ok) {
+          AUTH_TOKEN = res.token;
+          AUTH_USER = res.user;
+          syncAuthUI();
+          loadData();
+        }
       });
     }
 
-    async function loadTab(tab) {
-      contentEl.textContent = `${tab} ডেটা আনা হচ্ছে...`;
-      try {
-        const res = await fetch(`${API_URL}?tab=${encodeURIComponent(tab)}`);
-        const data = await res.json();
-        contentEl.innerHTML = `<pre style="white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`;
-      } catch (err) {
-        contentEl.innerHTML = `API সংযোগে সমস্যা: ${err.message}<br><small>Apps Script-এ doGet()/doPost() JSON রিটার্ন চালু আছে কি না চেক করুন।</small>`;
-      }
+    function renderTasks(tasks) {
+      const loggedIn = Boolean(AUTH_TOKEN && AUTH_USER);
+      document.getElementById('statTasks').innerText = toBn(tasks.filter(t => t.Status !== 'সম্পন্ন').length) + ' টি';
+      tasksEl.innerHTML = tasks.slice().reverse().map(t => {
+        const doneBtn = (t.Status !== 'সম্পন্ন' && loggedIn)
+          ? `<button class="btn sm" onclick="markDone(${t.row})">সম্পন্ন করুন</button>`
+          : `<span class="badge">${t.Status || 'চলমান'}</span>`;
+        return `<div class="item"><div class="row">
+          <div><b>${t.Title}</b><br><small>${t.Date || ''} • ${t.Location || ''} • ${t.Lead || ''}</small></div>${doneBtn}
+        </div></div>`;
+      }).join('') || 'কোনো কাজ নেই';
     }
 
-    let deferredPrompt;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = 'inline-block';
-    });
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = 'none';
-    });
+    function renderAll(data) {
+      LAST_DATA = data;
+      if (data.logo && !data.logo.includes('YOUR_FILE_ID')) {
+        const img = document.getElementById('appLogo');
+        img.src = data.logo;
+        img.style.display = 'block';
+        document.getElementById('logoFallback').style.display = 'none';
+      }
+
+      const members = data.members || [];
+      document.getElementById('statMembers').innerText = toBn(members.length) + ' জন';
+      document.getElementById('statBlood').innerText = toBn(members.filter(m => m.Blood && String(m.Blood).trim() !== '').length) + ' জন';
+
+      membersEl.innerHTML = members.map(m => {
+        const avatar = m.Photo
+          ? `<img class="avatar" src="${m.Photo}" alt="${m.Name || ''}" />`
+          : `<div class="avatar">${(m.Name || '?').trim().charAt(0)}</div>`;
+        const tel = cleanTel(m.Phone);
+        return `<div class="item"><div class="row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${avatar}
+            <div>
+              <b>${m.Name || ''}</b> <span class="badge">${m.Role || 'সদস্য'}</span><br>
+              <small>রক্ত: ${m.Blood || 'N/A'} • ID: ${m.MemberID || '-'}</small>
+            </div>
+          </div>
+          ${tel ? `<a class="call-btn" href="tel:${tel}">📞 কল</a>` : ''}
+        </div></div>`;
+      }).join('') || 'কোনো সদস্য নেই';
+
+      const funds = data.fund || [];
+      let balance = 0;
+      funds.forEach(f => {
+        const amt = Number(f.Amount) || 0;
+        balance += (f.Type === 'ব্যয়') ? -amt : amt;
+      });
+      document.getElementById('statFund').innerText = '৳' + toBn(balance);
+      fundsEl.innerHTML = funds.slice().reverse().map(f => `
+        <div class="item"><div class="row">
+          <div><b>${f.Title || ''}</b><br><small>${f.Date || ''} • ${f.Ref || ''}</small></div>
+          <span class="badge">${f.Type || 'হিসাব'}: ৳${toBn(f.Amount || 0)}</span>
+        </div></div>
+      `).join('') || 'কোনো হিসাব নেই';
+
+      const notices = data.notices || [];
+      const last = notices[notices.length - 1];
+      document.getElementById('latestNotice').innerHTML = last
+        ? `<b>${last.Title || ''}</b><br><small>${last.Date || ''} • ${last.Author || ''}</small><p style="margin:6px 0 0;">${last.Details || ''}</p>`
+        : 'কোনো নোটিশ নেই';
+      noticesEl.innerHTML = notices.slice().reverse().map(n => `
+        <div class="item"><b>${n.Title || ''}</b><br><small>${n.Date || ''} • ${n.Author || ''}</small><p style="margin:6px 0 0;">${n.Details || ''}</p></div>
+      `).join('') || 'কোনো নোটিশ নেই';
+
+      renderTasks(data.tasks || []);
+
+      const polls = data.polls || [];
+      pollsEl.innerHTML = polls.map(p => {
+        const total = (p.options || []).reduce((s, o) => s + (Number(o.votes) || 0), 0);
+        const optsHtml = (p.options || []).map((o, i) => {
+          const votes = Number(o.votes) || 0;
+          const pct = total ? Math.round((votes / total) * 100) : 0;
+          return `<div class="vote-bar-wrap">
+            <button class="vote-btn" onclick="votePoll(${p.row}, ${i})">${o.label}</button>
+            <div class="vote-meta"><span>${toBn(votes)} ভোট</span><span>${toBn(pct)}%</span></div>
+          </div>`;
+        }).join('');
+        return `<div class="item"><b>${p.Question || ''}</b>${optsHtml}</div>`;
+      }).join('') || 'কোনো ভোট নেই';
+
+      const feedbacks = data.feedbacks || [];
+      feedbacksEl.innerHTML = feedbacks.slice().reverse().map(fb => `
+        <div class="item"><b>${fb.Name || 'গোপনীয়'}</b> <span class="badge">${fb.Topic || 'সাধারণ'}</span><br><small>${fb.Date || ''}</small><p style="margin:4px 0 0;">${fb.Message || ''}</p></div>
+      `).join('') || 'কোনো মতামত নেই';
+    }
+
+    function loadData() {
+      callBackend('getAllData', [], data => {
+        if (!data || data.ok === false) {
+          const msg = (data && data.msg) || 'API সংযোগে সমস্যা';
+          latestNotice.innerText = msg;
+          noticesEl.innerText = msg;
+          fundsEl.innerText = msg;
+          tasksEl.innerText = msg;
+          membersEl.innerText = msg;
+          pollsEl.innerText = msg;
+          return;
+        }
+        renderAll(data);
+      });
+    }
+
+    function saveNotice() {
+      callBackend('addNoticeByToken', [AUTH_TOKEN, nTitle.value, nDetails.value], r => {
+        alert(r.msg || 'আপডেট হয়েছে');
+        if (r.ok) { nTitle.value = ''; nDetails.value = ''; loadData(); }
+      });
+    }
+
+    function saveFund() {
+      callBackend('addFundByToken', [AUTH_TOKEN, fType.value, fTitle.value, fAmount.value, fRef.value], r => {
+        alert(r.msg || 'আপডেট হয়েছে');
+        if (r.ok) { fTitle.value = ''; fAmount.value = ''; fRef.value = ''; loadData(); }
+      });
+    }
+
+    function saveTask() {
+      callBackend('addTaskByToken', [AUTH_TOKEN, tTitle.value, tDate.value, tLoc.value, tLead.value], r => {
+        alert(r.msg || 'আপডেট হয়েছে');
+        if (r.ok) { tTitle.value = ''; tDate.value = ''; tLoc.value = ''; tLead.value = ''; loadData(); }
+      });
+    }
+
+    function markDone(rowNum) {
+      callBackend('completeTaskByToken', [AUTH_TOKEN, rowNum], r => {
+        alert(r.msg || 'আপডেট হয়েছে');
+        if (r.ok) loadData();
+      });
+    }
+
+    function saveMember() {
+      callBackend('addMemberByToken', [AUTH_TOKEN, mName.value, mRole.value, mPhone.value, mBlood.value, mPhoto.value, mId.value, mPin.value, mCan.value], r => {
+        alert(r.msg || 'আপডেট হয়েছে');
+        if (r.ok) loadData();
+      });
+    }
+
+    function addPoll() {
+      const opts = [...document.querySelectorAll('.poll-opt-input')].map(i => i.value.trim()).filter(Boolean);
+      if (!pQ.value.trim() || opts.length < 2) return alert('প্রশ্ন ও অন্তত ২টি অপশন দিন');
+      callBackend('createPollByToken', [AUTH_TOKEN, pQ.value.trim(), opts], r => {
+        alert(r.msg || 'আপডেট হয়েছে');
+        if (r.ok) { pQ.value = ''; initPollOptionInputs(['', '']); loadData(); }
+      });
+    }
+
+    function votePoll(rowNum, optionIndex) {
+      callBackend('castVote', [rowNum, optionIndex], r => {
+        if (r && r.ok) loadData();
+      });
+    }
+
+    function sendFeedback() {
+      if (!fbMsg.value.trim()) return alert('মতামত লিখুন');
+      callBackend('addFeedback', [fbName.value, fbTopic.value, fbMsg.value], () => {
+        fbName.value = ''; fbTopic.value = ''; fbMsg.value = '';
+        loadData();
+      });
+    }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
-    renderTabs();
-    loadTab(activeTab);
+    authBtn.addEventListener('click', openLoginModal);
+    loginSubmitBtn.addEventListener('click', doLogin);
+    loginCancelBtn.addEventListener('click', closeLoginModal);
+    loginModal.addEventListener('click', closeLoginModal);
+
+    initPollOptionInputs(['', '']);
+    syncAuthUI();
+    loadData();
   </script>
 </body>
 </html>
