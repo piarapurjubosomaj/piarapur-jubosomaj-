@@ -357,6 +357,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzy1rnt2I-J2W_Ked3V-lKclnfbrR-1lcu4cXaVs0Y4Qaumkt2N89Bkdyvwls5O1xr4/exec';
     const VAPID_PUBLIC_KEY = '';
+    const ALERT_FLAG_KEY = 'PJ_ALERT_ENABLED';
 
     let AUTH_TOKEN = '';
     let AUTH_USER = null;
@@ -419,6 +420,9 @@
     }
 
     async function registerSwAndSyncPushStatus() {
+      if (localStorage.getItem(ALERT_FLAG_KEY) === '1') {
+        notifyBtn.textContent = '🔔 অ্যালার্ট চালু';
+      }
       if (!('serviceWorker' in navigator)) return;
       try {
         const reg = await navigator.serviceWorker.register('./sw.js');
@@ -436,6 +440,12 @@
         alert('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট করে না।');
         return;
       }
+
+      if (localStorage.getItem(ALERT_FLAG_KEY) === '1' && !VAPID_PUBLIC_KEY) {
+        alert('অ্যাপ খোলা থাকলে নতুন নোটিশের অ্যালার্ট ইতিমধ্যে চালু আছে। (লক স্ক্রিনে পুশের জন্য VAPID Key + Worker লাগবে)');
+        return;
+      }
+
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') {
         alert('নোটিফিকেশন অনুমতি দেওয়া হয়নি।');
@@ -457,14 +467,16 @@
               body: JSON.stringify({ action: 'subscribePush', subscription: sub.toJSON() })
             });
           }
+          localStorage.setItem(ALERT_FLAG_KEY, '1');
           notifyBtn.textContent = '✅ নোটিফিকেশন চালু';
           alert('পুশ নোটিফিকেশন চালু হয়েছে!');
           return;
         } catch (err) {}
       }
 
+      localStorage.setItem(ALERT_FLAG_KEY, '1');
       notifyBtn.textContent = '🔔 অ্যালার্ট চালু';
-      new Notification('পিয়ারাপুর যুবসমাজ', { body: 'অ্যাপ খোলা থাকলে নতুন নোটিশের অ্যালার্ট পাবেন।' });
+      alert('অ্যাপ খোলা থাকলে নতুন নোটিশের অ্যালার্ট চালু হয়েছে।');
     }
 
     function checkNewNoticeAlert(notices) {
