@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>পিয়ারাপুর যুবসমাজ</title>
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#059669" />
   <style>
     :root {
       --main: #059669;
@@ -44,6 +45,20 @@
       background: #fff; color: var(--main-dark); border: none;
       border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
+    .notify-pill {
+      background: rgba(255,255,255,0.16); color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .live-banner {
+      display: none;
+      background: #064e3b; color: #ecfdf5;
+      padding: 10px 14px; border-radius: 14px; margin-bottom: 12px;
+      font-size: 13px; font-weight: 600;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .live-banner.show { display: flex; }
 
     .wrap { padding: 14px; max-width: 520px; margin: 0 auto; }
 
@@ -162,7 +177,7 @@
   <div class="topbar">
     <div class="brand-row">
       <div class="logo-box">
-        <img id="appLogo" src="" alt="লোগো" style="display:none;" />
+        <img id="appLogo" src="" alt="লোগো" style="display:none;" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';" />
         <span id="logoFallback" style="font-size:22px;">👥</span>
       </div>
       <div>
@@ -173,6 +188,7 @@
     <div class="top-actions">
       <span id="rolePill" class="role-pill">সাধারণ সদস্য / দর্শক</span>
       <button id="authBtn" class="auth-pill" type="button">🔐 অ্যাডমিন লগইন</button>
+      <button id="notifyBtn" class="notify-pill" type="button" onclick="enablePushNotifications()">🔔 নোটিফিকেশন চালু</button>
     </div>
   </div>
 
@@ -187,6 +203,11 @@
   </div>
 
   <div class="wrap">
+    <div id="liveBanner" class="live-banner">
+      <span id="liveBannerText">নতুন নোটিশ এসেছে!</span>
+      <button type="button" class="btn sm" onclick="openTab('notice');document.getElementById('liveBanner').classList.remove('show');">দেখুন</button>
+    </div>
+
     <div id="tab-home" class="page active">
       <div class="hero">
         <div class="hero-badge" id="modeBadge">সাধারণ সদস্য / দর্শক মোড</div>
@@ -239,10 +260,10 @@
 
     <div id="tab-fund" class="page">
       <div class="card admin-only">
-        <div class="card-head"><h3>💰 আয় / ব্যয় যুক্ত করুন</h3></div>
+        <div class="card-head"><h3>💰 আয় / ব্যয় যুক্ত করুন</h3></div>
         <select id="fType">
-          <option value="আয়">আয় (চাঁদা / অনুদান)</option>
-          <option value="ব্যয়">ব্যয় (খরচ)</option>
+          <option value="আয়">আয় (চাঁদা / অনুদান)</option>
+          <option value="ব্যয়">ব্যয় (খরচ)</option>
         </select>
         <input id="fTitle" placeholder="বিবরণ (যেমন: মাসিক চাঁদা)" />
         <input id="fAmount" type="number" placeholder="টাকার পরিমাণ" />
@@ -261,7 +282,7 @@
         <input id="tTitle" placeholder="কাজের নাম (যেমন: রাস্তা পরিষ্কার)" />
         <input id="tDate" placeholder="তারিখ (যেমন: শুক্রবার সকাল ৮টা)" />
         <input id="tLoc" placeholder="স্থান" />
-        <input id="tLead" placeholder="দায়িত্বপ্রাপ্ত ব্যক্তি" />
+        <input id="tLead" placeholder="দায়িত্বপ্রাপ্ত ব্যক্তি" />
         <button class="btn" onclick="saveTask()">কাজ যুক্ত করুন</button>
       </div>
       <div class="card">
@@ -312,8 +333,8 @@
       </div>
       <div class="card">
         <div class="card-head"><h3>💬 মতামত / পরামর্শ দিন</h3></div>
-        <input id="fbName" placeholder="আপনার নাম (খালি রাখলে গোপনীয়)" />
-        <input id="fbTopic" placeholder="বিষয়" />
+        <input id="fbName" placeholder="আপনার নাম (খালি রাখলে গোপনীয়)" />
+        <input id="fbTopic" placeholder="বিষয়" />
         <textarea id="fbMsg" rows="2" placeholder="আপনার পরামর্শ লিখুন"></textarea>
         <button class="btn" onclick="sendFeedback()">মতামত পাঠান</button>
       </div>
@@ -334,7 +355,8 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzlShj0Chw3aQL1OOkCF6x9k_TKW8QURgVHNr3ZMjhPgq0CcXYy9j2e6LA2p6z7MiDg/exec';
+    const API_URL = '';
+    const VAPID_PUBLIC_KEY = '';
 
     let AUTH_TOKEN = '';
     let AUTH_USER = null;
@@ -342,6 +364,7 @@
 
     const rolePill = document.getElementById('rolePill');
     const authBtn = document.getElementById('authBtn');
+    const notifyBtn = document.getElementById('notifyBtn');
     const loginModal = document.getElementById('loginModal');
     const loginId = document.getElementById('loginId');
     const loginPin = document.getElementById('loginPin');
@@ -372,7 +395,7 @@
         return;
       }
       if (action === 'getAllData') {
-        fetch(`${API_URL}?action=all`, { redirect: 'follow' })
+        fetch(`${API_URL}?action=all`)
           .then(r => r.json())
           .then(onSuccess)
           .catch(() => onSuccess({ ok: false, msg: 'Failed to fetch' }));
@@ -380,13 +403,88 @@
       }
       fetch(API_URL, {
         method: 'POST',
-        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, payload })
       })
         .then(r => r.json())
         .then(onSuccess)
         .catch(() => onSuccess({ ok: false, msg: 'Failed to fetch' }));
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      return Uint8Array.from([...rawData].map(ch => ch.charCodeAt(0)));
+    }
+
+    async function registerSwAndSyncPushStatus() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js');
+        if ('Notification' in window && Notification.permission === 'granted' && 'PushManager' in window) {
+          const existing = await reg.pushManager.getSubscription();
+          if (existing) {
+            notifyBtn.textContent = '✅ নোটিফিকেশন চালু';
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function enablePushNotifications() {
+      if (!('Notification' in window)) {
+        alert('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট করে না।');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        alert('নোটিফিকেশন অনুমতি দেওয়া হয়নি।');
+        return;
+      }
+
+      if ('serviceWorker' in navigator && 'PushManager' in window && VAPID_PUBLIC_KEY) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+          if (API_URL) {
+            await fetch(API_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'subscribePush', subscription: sub.toJSON() })
+            });
+          }
+          notifyBtn.textContent = '✅ নোটিফিকেশন চালু';
+          alert('পুশ নোটিফিকেশন চালু হয়েছে!');
+          return;
+        } catch (err) {}
+      }
+
+      notifyBtn.textContent = '🔔 অ্যালার্ট চালু';
+      new Notification('পিয়ারাপুর যুবসমাজ', { body: 'অ্যাপ খোলা থাকলে নতুন নোটিশের অ্যালার্ট পাবেন।' });
+    }
+
+    function checkNewNoticeAlert(notices) {
+      if (!notices.length) return;
+      const latest = notices[notices.length - 1];
+      const sig = `${latest.Title || ''}|${latest.Date || ''}|${notices.length}`;
+      const prev = localStorage.getItem('PJ_LAST_NOTICE_SIG');
+      if (prev && prev !== sig) {
+        const banner = document.getElementById('liveBanner');
+        document.getElementById('liveBannerText').textContent = `নতুন নোটিশ: ${latest.Title || 'আপডেট'}`;
+        banner.classList.add('show');
+        if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({
+            type: 'SHOW_LOCAL_NOTICE',
+            title: 'পিয়ারাপুর যুবসমাজ',
+            body: latest.Title || 'নতুন নোটিশ এসেছে'
+          });
+        }
+      }
+      localStorage.setItem('PJ_LAST_NOTICE_SIG', sig);
     }
 
     function initPollOptionInputs(initialValues = ['', '']) {
@@ -469,7 +567,7 @@
       const id = loginId.value.trim(), pin = loginPin.value.trim();
       if (!id || !pin) return alert('Unique ID ও PIN দিন');
       callBackend('verifyAdminLogin', [id, pin], res => {
-        alert(res.msg || 'লগইন প্রতিক্রিয়া পাওয়া যায়নি');
+        alert(res.msg || 'লগইন প্রতিক্রিয়া পাওয়া যায়নি');
         if (res.ok) {
           AUTH_TOKEN = res.token;
           AUTH_USER = res.user;
@@ -507,7 +605,7 @@
 
       membersEl.innerHTML = members.map(m => {
         const avatar = m.Photo
-          ? `<img class="avatar" src="${m.Photo}" alt="${m.Name || ''}" />`
+          ? `<img class="avatar" src="${m.Photo}" alt="${m.Name || ''}" onerror="this.outerHTML='<div class=\\'avatar\\'>${(m.Name || '?').trim().charAt(0)}</div>'" />`
           : `<div class="avatar">${(m.Name || '?').trim().charAt(0)}</div>`;
         const tel = cleanTel(m.Phone);
         return `<div class="item"><div class="row">
@@ -526,7 +624,7 @@
       let balance = 0;
       funds.forEach(f => {
         const amt = Number(f.Amount) || 0;
-        balance += (f.Type === 'ব্যয়') ? -amt : amt;
+        balance += (f.Type === 'ব্যয়') ? -amt : amt;
       });
       document.getElementById('statFund').innerText = '৳' + toBn(balance);
       fundsEl.innerHTML = funds.slice().reverse().map(f => `
@@ -537,6 +635,7 @@
       `).join('') || 'কোনো হিসাব নেই';
 
       const notices = data.notices || [];
+      checkNewNoticeAlert(notices);
       const last = notices[notices.length - 1];
       document.getElementById('latestNotice').innerHTML = last
         ? `<b>${last.Title || ''}</b><br><small>${last.Date || ''} • ${last.Author || ''}</small><p style="margin:6px 0 0;">${last.Details || ''}</p>`
@@ -563,7 +662,7 @@
 
       const feedbacks = data.feedbacks || [];
       feedbacksEl.innerHTML = feedbacks.slice().reverse().map(fb => `
-        <div class="item"><b>${fb.Name || 'গোপনীয়'}</b> <span class="badge">${fb.Topic || 'সাধারণ'}</span><br><small>${fb.Date || ''}</small><p style="margin:4px 0 0;">${fb.Message || ''}</p></div>
+        <div class="item"><b>${fb.Name || 'গোপনীয়'}</b> <span class="badge">${fb.Topic || 'সাধারণ'}</span><br><small>${fb.Date || ''}</small><p style="margin:4px 0 0;">${fb.Message || ''}</p></div>
       `).join('') || 'কোনো মতামত নেই';
     }
 
@@ -585,35 +684,35 @@
 
     function saveNotice() {
       callBackend('addNoticeByToken', [AUTH_TOKEN, nTitle.value, nDetails.value], r => {
-        alert(r.msg || 'আপডেট হয়েছে');
+        alert(r.msg || 'আপডেট হয়েছে');
         if (r.ok) { nTitle.value = ''; nDetails.value = ''; loadData(); }
       });
     }
 
     function saveFund() {
       callBackend('addFundByToken', [AUTH_TOKEN, fType.value, fTitle.value, fAmount.value, fRef.value], r => {
-        alert(r.msg || 'আপডেট হয়েছে');
+        alert(r.msg || 'আপডেট হয়েছে');
         if (r.ok) { fTitle.value = ''; fAmount.value = ''; fRef.value = ''; loadData(); }
       });
     }
 
     function saveTask() {
       callBackend('addTaskByToken', [AUTH_TOKEN, tTitle.value, tDate.value, tLoc.value, tLead.value], r => {
-        alert(r.msg || 'আপডেট হয়েছে');
+        alert(r.msg || 'আপডেট হয়েছে');
         if (r.ok) { tTitle.value = ''; tDate.value = ''; tLoc.value = ''; tLead.value = ''; loadData(); }
       });
     }
 
     function markDone(rowNum) {
       callBackend('completeTaskByToken', [AUTH_TOKEN, rowNum], r => {
-        alert(r.msg || 'আপডেট হয়েছে');
+        alert(r.msg || 'আপডেট হয়েছে');
         if (r.ok) loadData();
       });
     }
 
     function saveMember() {
       callBackend('addMemberByToken', [AUTH_TOKEN, mName.value, mRole.value, mPhone.value, mBlood.value, mPhoto.value, mId.value, mPin.value, mCan.value], r => {
-        alert(r.msg || 'আপডেট হয়েছে');
+        alert(r.msg || 'আপডেট হয়েছে');
         if (r.ok) loadData();
       });
     }
@@ -622,7 +721,7 @@
       const opts = [...document.querySelectorAll('.poll-opt-input')].map(i => i.value.trim()).filter(Boolean);
       if (!pQ.value.trim() || opts.length < 2) return alert('প্রশ্ন ও অন্তত ২টি অপশন দিন');
       callBackend('createPollByToken', [AUTH_TOKEN, pQ.value.trim(), opts], r => {
-        alert(r.msg || 'আপডেট হয়েছে');
+        alert(r.msg || 'আপডেট হয়েছে');
         if (r.ok) { pQ.value = ''; initPollOptionInputs(['', '']); loadData(); }
       });
     }
@@ -641,12 +740,6 @@
       });
     }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
     authBtn.addEventListener('click', openLoginModal);
     loginSubmitBtn.addEventListener('click', doLogin);
     loginCancelBtn.addEventListener('click', closeLoginModal);
@@ -654,6 +747,7 @@
 
     initPollOptionInputs(['', '']);
     syncAuthUI();
+    registerSwAndSyncPushStatus();
     loadData();
   </script>
 </body>
